@@ -13,11 +13,11 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class NewUserRequest {
 
-	@NotBlank
-	@Size(min = 6, max = 254)
+	@NotBlank(message = "не должно быть пустым")
+	@Size(min = 6, max = 254, message = "длина должна быть от {min} до {max}")
 	private String email;
 
-	@NotBlank
-	@Size(min = 2, max = 250)
+	@NotBlank(message = "не должно быть пустым")
+	@Size(min = 2, max = 250, message = "длина должна быть от {min} до {max}")
 	private String name;
 }

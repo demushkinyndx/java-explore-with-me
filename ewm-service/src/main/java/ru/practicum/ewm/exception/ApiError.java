@@ -1,7 +1,7 @@
 package ru.practicum.ewm.exception;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import ru.practicum.dto.DateTimeFormatPatterns;
+import ru.practicum.ewm.util.DateTimeFormatPatterns;
 
 import java.time.LocalDateTime;
 import java.util.List;

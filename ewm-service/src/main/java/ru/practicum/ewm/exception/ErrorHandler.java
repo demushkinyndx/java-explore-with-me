@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-import ru.practicum.dto.DateTimeFormatPatterns;
+import ru.practicum.ewm.util.DateTimeFormatPatterns;
 
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
@@ -108,19 +108,21 @@ public class ErrorHandler {
 	@ResponseStatus(HttpStatus.BAD_REQUEST)
 	public ApiError handleInvalidParameter(Exception exception) {
 		log.warn("Некорректный параметр запроса: {}", exception.getMessage());
-		return makeError(HttpStatus.BAD_REQUEST, BAD_REQUEST_REASON, exception.getMessage());
+		return makeError(HttpStatus.BAD_REQUEST, BAD_REQUEST_REASON, "Некорректное значение параметра запроса");
 	}
 
 	@ExceptionHandler(NoResourceFoundException.class)
 	@ResponseStatus(HttpStatus.NOT_FOUND)
 	public ApiError handleNoResource(NoResourceFoundException exception) {
-		return makeError(HttpStatus.NOT_FOUND, "Ресурс не найден", exception.getMessage());
+		log.warn("Ресурс не найден: {}", exception.getMessage());
+		return makeError(HttpStatus.NOT_FOUND, "Ресурс не найден", "Запрошенный ресурс не найден");
 	}
 
 	@ExceptionHandler(HttpRequestMethodNotSupportedException.class)
 	@ResponseStatus(HttpStatus.METHOD_NOT_ALLOWED)
 	public ApiError handleMethodNotSupported(HttpRequestMethodNotSupportedException exception) {
-		return makeError(HttpStatus.METHOD_NOT_ALLOWED, "Метод не поддерживается", exception.getMessage());
+		log.warn("Метод не поддерживается: {}", exception.getMessage());
+		return makeError(HttpStatus.METHOD_NOT_ALLOWED, "Метод не поддерживается", "HTTP-метод не поддерживается");
 	}
 
 	@ExceptionHandler(Exception.class)
