@@ -46,7 +46,7 @@ class StatsClientTest {
 	void hit_shouldPostEndpointHitToServer() {
 		EndpointHitDto hitDto = EndpointHitDto.builder()
 				.app("ewm-main-service")
-				.uri("/events/1")
+				.uri("/events/vynos-mozga")
 				.ip("192.163.0.1")
 				.timestamp(LocalDateTime.of(2022, 9, 6, 11, 0, 23))
 				.build();
@@ -73,9 +73,9 @@ class StatsClientTest {
 	void getStats_shouldRequestStatsWithQueryParams() {
 		LocalDateTime start = LocalDateTime.of(2022, 9, 6, 0, 0, 0);
 		LocalDateTime end = LocalDateTime.of(2022, 9, 7, 0, 0, 0);
-		List<String> uris = List.of("/events/1", "/events/2");
+		List<String> uris = List.of("/events/vynos-mozga", "/events/muskusnaya-noch");
 		List<ViewStatsDto> expected = List.of(
-				new ViewStatsDto("ewm-main-service", "/events/1", 3L)
+				new ViewStatsDto("ewm-main-service", "/events/vynos-mozga", 3L)
 		);
 
 		when(restTemplate.exchange(
@@ -94,8 +94,8 @@ class StatsClientTest {
 							&& query.contains("start=2022-09-06%2000:00:00")
 							&& query.contains("end=2022-09-07%2000:00:00")
 							&& query.contains("unique=true")
-							&& query.contains("uris=/events/1")
-							&& query.contains("uris=/events/2");
+							&& query.contains("uris=/events/vynos-mozga")
+							&& query.contains("uris=/events/muskusnaya-noch");
 				}),
 				eq(HttpMethod.GET),
 				eq(null),
