@@ -15,17 +15,17 @@ import ru.practicum.ewm.user.model.User;
 public final class EventMapper {
 
 	private static UserShortDto toUser(User user) {
-		return UserShortDto.builder()
-				.id(user.getId())
-				.name(user.getName())
-				.build();
+		UserShortDto dto = new UserShortDto();
+		dto.setId(user.getId());
+		dto.setName(user.getName());
+		return dto;
 	}
 
 	private static LocationDto toLocation(Location location) {
-		return LocationDto.builder()
-				.lat(location.getLat())
-				.lon(location.getLon())
-				.build();
+		LocationDto dto = new LocationDto();
+		dto.setLat(location.getLat());
+		dto.setLon(location.getLon());
+		return dto;
 	}
 
 	public static EventShortDto toShort(Event event) {

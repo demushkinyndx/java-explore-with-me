@@ -30,12 +30,12 @@ public class EventStats {
 
 	public void hit(String uri, String ip) {
 		try {
-			statsClient.hit(EndpointHitDto.builder()
-					.app(app)
-					.uri(uri)
-					.ip(ip)
-					.timestamp(LocalDateTime.now())
-					.build());
+			EndpointHitDto hit = new EndpointHitDto();
+			hit.setApp(app);
+			hit.setUri(uri);
+			hit.setIp(ip);
+			hit.setTimestamp(LocalDateTime.now());
+			statsClient.hit(hit);
 		} catch (RuntimeException exception) {
 			log.warn("Не удалось записать просмотр {}: {}", uri, exception.getMessage());
 		}

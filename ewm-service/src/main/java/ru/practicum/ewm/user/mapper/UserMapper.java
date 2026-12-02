@@ -10,17 +10,17 @@ import ru.practicum.ewm.user.model.User;
 public final class UserMapper {
 
 	public static User toEntity(CreateUserRequest request) {
-		return User.builder()
-				.name(request.getName())
-				.email(request.getEmail())
-				.build();
+		User user = new User();
+		user.setName(request.getName());
+		user.setEmail(request.getEmail());
+		return user;
 	}
 
 	public static UserDto toDto(User user) {
-		return UserDto.builder()
-				.id(user.getId())
-				.email(user.getEmail())
-				.name(user.getName())
-				.build();
+		UserDto dto = new UserDto();
+		dto.setId(user.getId());
+		dto.setEmail(user.getEmail());
+		dto.setName(user.getName());
+		return dto;
 	}
 }

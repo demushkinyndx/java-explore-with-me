@@ -10,15 +10,15 @@ import ru.practicum.ewm.category.model.Category;
 public final class CategoryMapper {
 
 	public static Category toEntity(NewCategoryDto request) {
-		return Category.builder()
-				.name(request.getName())
-				.build();
+		Category category = new Category();
+		category.setName(request.getName());
+		return category;
 	}
 
 	public static CategoryDto toDto(Category category) {
-		return CategoryDto.builder()
-				.id(category.getId())
-				.name(category.getName())
-				.build();
+		CategoryDto dto = new CategoryDto();
+		dto.setId(category.getId());
+		dto.setName(category.getName());
+		return dto;
 	}
 }
