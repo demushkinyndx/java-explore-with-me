@@ -1,0 +1,65 @@
+package ru.practicum.ewm.event.mapper;
+
+import lombok.AccessLevel;
+import lombok.NoArgsConstructor;
+import ru.practicum.ewm.category.mapper.CategoryMapper;
+import ru.practicum.ewm.event.dto.EventFullDto;
+import ru.practicum.ewm.event.dto.EventShortDto;
+import ru.practicum.ewm.event.dto.LocationDto;
+import ru.practicum.ewm.event.model.Event;
+import ru.practicum.ewm.event.model.Location;
+import ru.practicum.ewm.user.dto.UserShortDto;
+import ru.practicum.ewm.user.model.User;
+
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+public final class EventMapper {
+
+	private static UserShortDto toUser(User user) {
+		return UserShortDto.builder()
+				.id(user.getId())
+				.name(user.getName())
+				.build();
+	}
+
+	private static LocationDto toLocation(Location location) {
+		return LocationDto.builder()
+				.lat(location.getLat())
+				.lon(location.getLon())
+				.build();
+	}
+
+	public static EventShortDto toShort(Event event) {
+		return EventShortDto.builder()
+				.annotation(event.getAnnotation())
+				.category(CategoryMapper.toDto(event.getCategory()))
+				.confirmedRequests(0L)
+				.eventDate(event.getEventDate())
+				.id(event.getId())
+				.initiator(toUser(event.getInitiator()))
+				.paid(event.getPaid())
+				.title(event.getTitle())
+				.views(0L)
+				.build();
+	}
+
+	public static EventFullDto toFull(Event event) {
+		return EventFullDto.builder()
+				.annotation(event.getAnnotation())
+				.category(CategoryMapper.toDto(event.getCategory()))
+				.confirmedRequests(0L)
+				.createdOn(event.getCreatedOn())
+				.description(event.getDescription())
+				.eventDate(event.getEventDate())
+				.id(event.getId())
+				.initiator(toUser(event.getInitiator()))
+				.location(toLocation(event.getLocation()))
+				.paid(event.getPaid())
+				.participantLimit(event.getParticipantLimit())
+				.publishedOn(event.getPublishedOn())
+				.requestModeration(event.getRequestModeration())
+				.state(event.getState())
+				.title(event.getTitle())
+				.views(0L)
+				.build();
+	}
+}

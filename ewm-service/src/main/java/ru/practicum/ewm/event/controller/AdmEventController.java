@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import ru.practicum.ewm.event.dto.EventFullDto;
-import ru.practicum.ewm.event.dto.UpdateEventAdminRequest;
+import ru.practicum.ewm.event.dto.UpdateEventAdmRequest;
 import ru.practicum.ewm.event.model.EventState;
 import ru.practicum.ewm.event.service.EventServiceInterface;
 import ru.practicum.ewm.util.DateTimeFormatPatterns;
@@ -40,7 +40,7 @@ public class AdmEventController {
 	}
 
 	@PatchMapping("/{eventId}")
-	public EventFullDto update(@PathVariable Long eventId, @RequestBody UpdateEventAdminRequest request) {
+	public EventFullDto update(@PathVariable Long eventId, @RequestBody UpdateEventAdmRequest request) {
 		return eventService.updateByAdmin(eventId, request);
 	}
 }

@@ -11,7 +11,7 @@ import lombok.NoArgsConstructor;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-public class NewUserRequest {
+public class CreateUserRequest {
 
 	@NotBlank(message = "не должно быть пустым")
 	@Size(min = 6, max = 254, message = "длина должна быть от {min} до {max}")

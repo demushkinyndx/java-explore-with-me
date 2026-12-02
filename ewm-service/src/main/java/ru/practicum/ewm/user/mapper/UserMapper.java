@@ -2,14 +2,14 @@ package ru.practicum.ewm.user.mapper;
 
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
-import ru.practicum.ewm.user.dto.NewUserRequest;
+import ru.practicum.ewm.user.dto.CreateUserRequest;
 import ru.practicum.ewm.user.dto.UserDto;
 import ru.practicum.ewm.user.model.User;
 
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class UserMapper {
 
-	public static User toEntity(NewUserRequest request) {
+	public static User toEntity(CreateUserRequest request) {
 		return User.builder()
 				.name(request.getName())
 				.email(request.getEmail())

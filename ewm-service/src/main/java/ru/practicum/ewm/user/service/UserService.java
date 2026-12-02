@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.practicum.ewm.exception.ConflictException;
 import ru.practicum.ewm.exception.NotFoundException;
-import ru.practicum.ewm.user.dto.NewUserRequest;
+import ru.practicum.ewm.user.dto.CreateUserRequest;
 import ru.practicum.ewm.user.dto.UserDto;
 import ru.practicum.ewm.user.mapper.UserMapper;
 import ru.practicum.ewm.user.model.User;
@@ -31,7 +31,7 @@ public class UserService implements UserServiceInterface {
 
 	@Override
 	@Transactional
-	public UserDto create(NewUserRequest request) {
+	public UserDto create(CreateUserRequest request) {
 		if (userRepository.existsByEmail(request.getEmail())) {
 			throw new ConflictException("Пользователь с email " + request.getEmail() + " уже существует");
 		}
