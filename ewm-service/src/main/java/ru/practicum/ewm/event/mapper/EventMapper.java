@@ -29,24 +29,32 @@ public final class EventMapper {
 	}
 
 	public static EventShortDto toShort(Event event) {
+		return toShort(event, 0L, 0L);
+	}
+
+	public static EventShortDto toShort(Event event, Long confirmedRequests, Long views) {
 		return EventShortDto.builder()
 				.annotation(event.getAnnotation())
 				.category(CategoryMapper.toDto(event.getCategory()))
-				.confirmedRequests(0L)
+				.confirmedRequests(confirmedRequests)
 				.eventDate(event.getEventDate())
 				.id(event.getId())
 				.initiator(toUser(event.getInitiator()))
 				.paid(event.getPaid())
 				.title(event.getTitle())
-				.views(0L)
+				.views(views)
 				.build();
 	}
 
 	public static EventFullDto toFull(Event event) {
+		return toFull(event, 0L, 0L);
+	}
+
+	public static EventFullDto toFull(Event event, Long confirmedRequests, Long views) {
 		return EventFullDto.builder()
 				.annotation(event.getAnnotation())
 				.category(CategoryMapper.toDto(event.getCategory()))
-				.confirmedRequests(0L)
+				.confirmedRequests(confirmedRequests)
 				.createdOn(event.getCreatedOn())
 				.description(event.getDescription())
 				.eventDate(event.getEventDate())
@@ -59,7 +67,7 @@ public final class EventMapper {
 				.requestModeration(event.getRequestModeration())
 				.state(event.getState())
 				.title(event.getTitle())
-				.views(0L)
+				.views(views)
 				.build();
 	}
 }

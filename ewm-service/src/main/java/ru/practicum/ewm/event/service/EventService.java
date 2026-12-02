@@ -14,6 +14,7 @@ import ru.practicum.ewm.event.dto.UpdateEventUserRequest;
 import ru.practicum.ewm.event.mapper.EventMapper;
 import ru.practicum.ewm.event.model.AdmStateAction;
 import ru.practicum.ewm.event.model.Event;
+import ru.practicum.ewm.event.model.EventSort;
 import ru.practicum.ewm.event.model.EventState;
 import ru.practicum.ewm.event.model.Location;
 import ru.practicum.ewm.event.model.UserStateAction;
@@ -22,11 +23,16 @@ import ru.practicum.ewm.event.repository.EventSearchRepository;
 import ru.practicum.ewm.exception.BadRequestException;
 import ru.practicum.ewm.exception.ConflictException;
 import ru.practicum.ewm.exception.NotFoundException;
+import ru.practicum.ewm.request.repository.ConfirmedRequestRepository;
+import ru.practicum.ewm.stats.EventStats;
 import ru.practicum.ewm.user.model.User;
 import ru.practicum.ewm.user.repository.UserRepository;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -44,6 +50,8 @@ public class EventService implements EventServiceInterface {
 	private final EventSearchRepository eventSearchRepository;
 	private final UserRepository userRepository;
 	private final CategoryRepository categoryRepository;
+	private final ConfirmedRequestRepository confirmedRequestRepository;
+	private final EventStats eventStats;
 
 	@Override
 	@Transactional
@@ -127,6 +135,90 @@ public class EventService implements EventServiceInterface {
 		applyAdminState(event, request.getStateAction());
 		checkAdminDate(event, request.getEventDate() != null, publishing);
 		return EventMapper.toFull(event);
+	}
+
+	@Override
+	public List<EventShortDto> getPublished(String text,
+											 List<Long> categories,
+											 Boolean paid,
+											 LocalDateTime rangeStart,
+											 LocalDateTime rangeEnd,
+											 Boolean onlyAvailable,
+											 EventSort sort,
+											 Integer from,
+											 Integer size,
+											 String ip) {
+		if (rangeStart != null && rangeEnd != null && rangeStart.isAfter(rangeEnd)) {
+			throw new BadRequestException("Дата начала диапазона не может быть позже даты конца");
+		}
+		eventStats.hit("/events", ip);
+		LocalDateTime now = LocalDateTime.now();
+		List<Event> events = new ArrayList<>(eventSearchRepository.findPublished(
+				text, categories, paid, rangeStart, rangeEnd, rangeStart == null && rangeEnd == null, now));
+		boolean availableOnly = Boolean.TRUE.equals(onlyAvailable);
+		Map<Long, Long> confirmed = Map.of();
+		if (availableOnly) {
+			confirmed = confirmedRequestRepository.countByEventIds(ids(events));
+			Map<Long, Long> confirmedCounts = confirmed;
+			events.removeIf(event -> !available(event, confirmedCounts));
+		}
+		EventSort effectiveSort = sort == null ? EventSort.EVENT_DATE : sort;
+		Map<Long, Long> views = Map.of();
+		if (effectiveSort == EventSort.VIEWS) {
+			views = eventStats.views(ids(events));
+			Map<Long, Long> viewCounts = views;
+			events.sort(Comparator.comparing((Event event) -> viewCounts.getOrDefault(event.getId(), 0L))
+					.reversed()
+					.thenComparing(Event::getId));
+		} else {
+			events.sort(Comparator.comparing(Event::getEventDate).thenComparing(Event::getId));
+		}
+		events = page(events, from, size);
+		if (!availableOnly) {
+			confirmed = confirmedRequestRepository.countByEventIds(ids(events));
+		}
+		if (effectiveSort != EventSort.VIEWS) {
+			views = eventStats.views(ids(events));
+		}
+		Map<Long, Long> confirmedCounts = confirmed;
+		Map<Long, Long> viewCounts = views;
+		return events.stream()
+				.map(event -> EventMapper.toShort(
+						event,
+						confirmedCounts.getOrDefault(event.getId(), 0L),
+						viewCounts.getOrDefault(event.getId(), 0L)))
+				.toList();
+	}
+
+	@Override
+	public EventFullDto getPublishedEvent(Long eventId, String ip) {
+		eventStats.hit("/events/" + eventId, ip);
+		Event event = eventRepository.findFullById(eventId)
+				.filter(found -> found.getState() == EventState.PUBLISHED)
+				.orElseThrow(() -> new NotFoundException("Событие с id=" + eventId + " не найдено"));
+		long confirmed = confirmedRequestRepository.countByEventIds(List.of(eventId))
+				.getOrDefault(eventId, 0L);
+		long views = eventStats.views(List.of(eventId)).getOrDefault(eventId, 0L);
+		return EventMapper.toFull(event, confirmed, views);
+	}
+
+	private List<Long> ids(List<Event> events) {
+		return events.stream().map(Event::getId).toList();
+	}
+
+	private List<Event> page(List<Event> events, Integer from, Integer size) {
+		if (from >= events.size()) {
+			return List.of();
+		}
+		return new ArrayList<>(events.subList(from, Math.min(from + size, events.size())));
+	}
+
+	private boolean available(Event event, Map<Long, Long> confirmed) {
+		int limit = event.getParticipantLimit() == null ? 0 : event.getParticipantLimit();
+		if (limit == 0) {
+			return true;
+		}
+		return confirmed.getOrDefault(event.getId(), 0L) < limit;
 	}
 
 	private void applyChanges(Event event,

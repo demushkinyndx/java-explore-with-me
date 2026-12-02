@@ -5,6 +5,7 @@ import ru.practicum.ewm.event.dto.EventShortDto;
 import ru.practicum.ewm.event.dto.CreateEventRequest;
 import ru.practicum.ewm.event.dto.UpdateEventAdmRequest;
 import ru.practicum.ewm.event.dto.UpdateEventUserRequest;
+import ru.practicum.ewm.event.model.EventSort;
 import ru.practicum.ewm.event.model.EventState;
 
 import java.time.LocalDateTime;
@@ -29,4 +30,17 @@ public interface EventServiceInterface {
 							  Integer size);
 
 	EventFullDto updateByAdmin(Long eventId, UpdateEventAdmRequest request);
+
+	List<EventShortDto> getPublished(String text,
+									 List<Long> categories,
+									 Boolean paid,
+									 LocalDateTime rangeStart,
+									 LocalDateTime rangeEnd,
+									 Boolean onlyAvailable,
+									 EventSort sort,
+									 Integer from,
+									 Integer size,
+									 String ip);
+
+	EventFullDto getPublishedEvent(Long eventId, String ip);
 }

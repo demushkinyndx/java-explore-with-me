@@ -42,6 +42,7 @@ class AdmUserControllerTest {
 
 	@BeforeEach
 	void clean() {
+		jdbcTemplate.execute("DELETE FROM requests");
 		jdbcTemplate.execute("DELETE FROM events");
 		userRepository.deleteAll();
 	}

@@ -60,4 +60,46 @@ public class EventSearchRepository {
 				.setMaxResults(size)
 				.getResultList();
 	}
+
+	public List<Event> findPublished(String text,
+									 List<Long> categories,
+									 Boolean paid,
+									 LocalDateTime rangeStart,
+									 LocalDateTime rangeEnd,
+									 boolean onlyFuture,
+									 LocalDateTime now) {
+		CriteriaBuilder builder = entityManager.getCriteriaBuilder();
+		CriteriaQuery<Event> query = builder.createQuery(Event.class);
+		Root<Event> root = query.from(Event.class);
+		root.fetch("category", JoinType.INNER);
+		root.fetch("initiator", JoinType.INNER);
+
+		List<Predicate> predicates = new ArrayList<>();
+		predicates.add(builder.equal(root.get("state"), EventState.PUBLISHED));
+		if (text != null && !text.isBlank()) {
+			String pattern = "%" + text.toLowerCase() + "%";
+			predicates.add(builder.or(
+					builder.like(builder.lower(root.get("annotation")), pattern),
+					builder.like(builder.lower(root.get("description")), pattern)
+			));
+		}
+		if (categories != null && !categories.isEmpty()) {
+			predicates.add(root.get("category").get("id").in(categories));
+		}
+		if (paid != null) {
+			predicates.add(builder.equal(root.get("paid"), paid));
+		}
+		if (rangeStart != null) {
+			predicates.add(builder.greaterThanOrEqualTo(root.get("eventDate"), rangeStart));
+		}
+		if (rangeEnd != null) {
+			predicates.add(builder.lessThanOrEqualTo(root.get("eventDate"), rangeEnd));
+		}
+		if (onlyFuture) {
+			predicates.add(builder.greaterThan(root.get("eventDate"), now));
+		}
+		query.select(root).distinct(true).where(predicates.toArray(Predicate[]::new));
+
+		return entityManager.createQuery(query).getResultList();
+	}
 }
