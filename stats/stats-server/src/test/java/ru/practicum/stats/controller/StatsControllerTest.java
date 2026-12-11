@@ -37,7 +37,7 @@ class StatsControllerTest {
 	void hit_shouldReturnCreated() throws Exception {
 		EndpointHitDto hitDto = EndpointHitDto.builder()
 				.app("ewm-main-service")
-				.uri("/events/1")
+				.uri("/events/vynos-mozga")
 				.ip("192.163.0.1")
 				.timestamp(LocalDateTime.of(2022, 9, 6, 11, 0, 23))
 				.build();
@@ -53,13 +53,13 @@ class StatsControllerTest {
 	void getStats_shouldReturnAggregatedHits() throws Exception {
 		EndpointHitDto firstHit = EndpointHitDto.builder()
 				.app("ewm-main-service")
-				.uri("/events/2")
+				.uri("/events/muskusnaya-noch")
 				.ip("192.163.0.1")
 				.timestamp(LocalDateTime.of(2022, 9, 6, 12, 0, 0))
 				.build();
 		EndpointHitDto secondHit = EndpointHitDto.builder()
 				.app("ewm-main-service")
-				.uri("/events/2")
+				.uri("/events/muskusnaya-noch")
 				.ip("192.163.0.2")
 				.timestamp(LocalDateTime.of(2022, 9, 6, 13, 0, 0))
 				.build();
@@ -76,11 +76,11 @@ class StatsControllerTest {
 		mockMvc.perform(get("/stats")
 						.param("start", "2022-09-06 00:00:00")
 						.param("end", "2022-09-07 00:00:00")
-						.param("uris", "/events/2"))
+						.param("uris", "/events/muskusnaya-noch"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$", hasSize(1)))
 				.andExpect(jsonPath("$[0].app", is("ewm-main-service")))
-				.andExpect(jsonPath("$[0].uri", is("/events/2")))
+				.andExpect(jsonPath("$[0].uri", is("/events/muskusnaya-noch")))
 				.andExpect(jsonPath("$[0].hits", is(2)));
 	}
 }
